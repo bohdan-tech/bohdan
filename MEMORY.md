@@ -52,6 +52,7 @@
 - Short, sharp, personalized communication.
 - Avoid robotic praise/salesy tone.
 - Micro-dialogue that leads to short calls (e.g., 15 min) is preferred over long pitches.
+- Canonical English ToV prompt saved in `prompts/MASTER_ENGLISH_TOV_PROMPT.md` (founder voice: calm operator, direct, no fluff, no AI/corporate clichés, low-pressure follow-ups).
 
 ## Core outcomes he wants
 
