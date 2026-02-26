@@ -53,6 +53,7 @@
 - Avoid robotic praise/salesy tone.
 - Micro-dialogue that leads to short calls (e.g., 15 min) is preferred over long pitches.
 - Canonical English ToV prompt saved in `prompts/MASTER_ENGLISH_TOV_PROMPT.md` (founder voice: calm operator, direct, no fluff, no AI/corporate clichés, low-pressure follow-ups).
+- Canonical Ukrainian working ToV pack saved in `prompts/WORKING_UKRAINIAN_TOV_AND_PERSONAL.md` with two modes: “and action” (creative partner tone) and personal founder-advisor style (structured: pros → cons → conclusion).
 
 ## Core outcomes he wants
 
