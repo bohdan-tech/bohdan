@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bohdan — Project Kanban</title>
+  <style>
+    body { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; margin: 0; background:#0f1115; color:#e8ecf1; }
+    header { padding:16px 20px; border-bottom:1px solid #252a33; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+    h1 { font-size:18px; margin:0; }
+    .board { display:grid; grid-template-columns: repeat(4, minmax(260px,1fr)); gap:12px; padding:12px; }
+    .col { background:#171b22; border:1px solid #2a3140; border-radius:12px; min-height:70vh; display:flex; flex-direction:column; }
+    .col h2 { font-size:14px; margin:0; padding:12px; border-bottom:1px solid #2a3140; }
+    .list { padding:10px; display:flex; flex-direction:column; gap:10px; }
+    .card { background:#1f2632; border:1px solid #38445b; border-radius:10px; padding:10px; cursor:grab; }
+    .card small { color:#9fb0cc; display:block; margin-top:6px; }
+    .actions { display:flex; gap:8px; }
+    button,input,select { background:#1a202a; color:#e8ecf1; border:1px solid #364156; border-radius:8px; padding:8px; }
+    .muted { color:#95a2b8; font-size:12px; }
+    .drop { outline:2px dashed #6e87b8; outline-offset:-6px; }
+    @media (max-width: 980px) { .board { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Канбан: проєкти/задачі асистента</h1>
+  <div class="actions">
+    <input id="newTitle" placeholder="Нова задача…" />
+    <select id="newCol">
+      <option value="backlog">Backlog</option>
+      <option value="progress">In Progress</option>
+      <option value="review">Review</option>
+      <option value="done">Done</option>
+    </select>
+    <button onclick="addCard()">Додати</button>
+    <button onclick="resetSeed()">Оновити з останніх артефактів</button>
+  </div>
+  <span class="muted">Перетягуй картки між колонками. Зберігається локально в браузері.</span>
+</header>
+<div class="board">
+  <section class="col" data-col="backlog"><h2>Backlog</h2><div class="list"></div></section>
+  <section class="col" data-col="progress"><h2>In Progress</h2><div class="list"></div></section>
+  <section class="col" data-col="review"><h2>Review</h2><div class="list"></div></section>
+  <section class="col" data-col="done"><h2>Done</h2><div class="list"></div></section>
+</div>
+<script>
+const KEY = 'bohdan_kanban_v1';
+const seed = [
+  { title:'March close plan (KPI $115,284)', col:'review', note:'artifacts/2026-03-01-march-close-plan-kpi-115284.md' },
+  { title:'KPI daily tracker template', col:'done', note:'artifacts/2026-03-01-kpi-daily-tracker-template.md' },
+  { title:'Deal owner handoff spec', col:'done', note:'artifacts/2026-03-02-deal-owner-handoff-spec.md' },
+  { title:'Follow-up templates by deal stage', col:'done', note:'artifacts/2026-03-02-followup-templates-by-deal-stage.md' },
+  { title:'Advokit legal-safe response checklist', col:'review', note:'artifacts/2026-03-02-advokit-legal-safe-response-checklist.md' },
+  { title:'Telegram relay fast-fix checklist', col:'done', note:'artifacts/2026-03-01-telegram-relay-fast-fix-checklist.md' },
+  { title:'Pipeline unreplied followups (Top 5)', col:'review', note:'artifacts/2026-03-01-pipeline-unreplied-followups-top5.md' }
+];
+
+function load(){
+  const raw = localStorage.getItem(KEY);
+  return raw ? JSON.parse(raw) : seed.map((x,i)=>({id:Date.now()+i,...x}));
+}
+function save(data){ localStorage.setItem(KEY, JSON.stringify(data)); render(); }
+function resetSeed(){ localStorage.removeItem(KEY); render(); }
+function addCard(){
+  const title = document.getElementById('newTitle').value.trim();
+  if(!title) return;
+  const col = document.getElementById('newCol').value;
+  const data = load();
+  data.push({ id: Date.now(), title, col, note:''});
+  document.getElementById('newTitle').value='';
+  save(data);
+}
+function render(){
+  const data = load();
+  document.querySelectorAll('.list').forEach(l=>l.innerHTML='');
+  data.forEach(c=>{
+    const el = document.createElement('div');
+    el.className='card'; el.draggable=true; el.dataset.id=c.id;
+    el.innerHTML=`<div>${c.title}</div>${c.note?`<small>${c.note}</small>`:''}`;
+    el.addEventListener('dragstart',ev=>ev.dataTransfer.setData('text/plain',c.id));
+    const list = document.querySelector(`[data-col="${c.col}"] .list`); if(list) list.appendChild(el);
+  });
+}
+
+function setupDnD(){
+  document.querySelectorAll('.col').forEach(col=>{
+    col.addEventListener('dragover',e=>{ e.preventDefault(); col.classList.add('drop'); });
+    col.addEventListener('dragleave',()=>col.classList.remove('drop'));
+    col.addEventListener('drop',e=>{
+      e.preventDefault(); col.classList.remove('drop');
+      const id = Number(e.dataTransfer.getData('text/plain'));
+      const data = load(); const item = data.find(x=>x.id===id); if(!item) return;
+      item.col = col.dataset.col; save(data);
+    });
+  });
+}
+setupDnD(); render();
+</script>
+</body>
+</html>
